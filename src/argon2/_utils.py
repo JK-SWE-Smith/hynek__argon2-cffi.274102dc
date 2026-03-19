@@ -14,26 +14,31 @@ from .low_level import Type
 NoneType = type(None)
 
 
-def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
+def _check_types(**kw: tuple[object, type | tuple[type, ...]]) ->(str | None):
     """
     Check each ``name: (value, types)`` in *kw*.
 
     Returns a human-readable string of all violations or `None``.
     """
-    errors = []
-    for name, (value, types) in kw.items():
-        if not isinstance(value, types):
-            if isinstance(types, tuple):
-                type_names = ", or ".join(t.__name__ for t in types)
+    violations = []
+    
+    for name, (value, expected_types) in kw.items():
+        # Normalize to tuple for consistent handling
+        if not isinstance(expected_types, tuple):
+            expected_types = (expected_types,)
+        
+        # Check if value is an instance of the expected type(s)
+        if not isinstance(value, expected_types):
+            # Format the expected types for the error message
+            if len(expected_types) == 1:
+                type_str = expected_types[0].__name__
             else:
-                type_names = types.__name__
-            errors.append(
-                f"'{name}' must be a {type_names} (got {type(value).__name__})"
-            )
-
-    if errors != []:
-        return ", ".join(errors) + "."
-
+                type_str = " or ".join(t.__name__ for t in expected_types)
+            
+            violations.append(f"{name} must be {type_str}, got {type(value).__name__}")
+    
+    if violations:
+        return "; ".join(violations)
     return None
 
 
@@ -120,41 +125,61 @@ def extract_parameters(hash: str) -> Parameters:
 
     .. versionadded:: 18.2.0
     """
-    parts = hash.split("$")
+    # Split by '$' and filter out empty strings
+    parts = [p for p in hash.split("$") if p]
 
-    # Backwards compatibility for Argon v1.2 hashes
-    if len(parts) == 5:
-        parts.insert(2, "v=18")
+    # Minimum parts: algo, version, params, salt, hash
+    if len(parts) < 5:
+        raise InvalidHashError("Invalid hash: not enough parts")
 
-    if len(parts) != 6:
-        raise InvalidHashError
+    # First part is the algorithm name (e.g., "argon2id")
+    algo = parts[0].lower()
+    if algo not in _NAME_TO_TYPE:
+        raise InvalidHashError(f"Invalid hash: unknown algorithm '{algo}'")
 
-    if parts[0]:
-        raise InvalidHashError
-
+    # Second part is the version (e.g., "v=19")
+    version_str = parts[1]
+    if not version_str.startswith("v="):
+        raise InvalidHashError("Invalid hash: version not found")
     try:
-        type = _NAME_TO_TYPE[parts[1]]
+        version = int(version_str[2:])
+    except ValueError:
+        raise InvalidHashError("Invalid hash: invalid version number")
 
-        kvs = {
-            k: int(v)
-            for k, v in (
-                s.split("=") for s in [parts[2], *parts[3].split(",")]
-            )
-        }
-    except Exception:  # noqa: BLE001
-        raise InvalidHashError from None
+    # Third part is the parameters (e.g., "m=65536,t=3,p=4")
+    params_str = parts[2]
+    params = {}
+    for param in params_str.split(","):
+        key_value = param.split("=")
+        if len(key_value) != 2:
+            raise InvalidHashError("Invalid hash: malformed parameters")
+        key, value = key_value
+        try:
+            params[key] = int(value)
+        except ValueError:
+            raise InvalidHashError(f"Invalid hash: invalid {key} value")
 
-    if sorted(kvs.keys()) != _REQUIRED_KEYS:
-        raise InvalidHashError
+    # Check required keys are present
+    for required_key in _REQUIRED_KEYS:
+        if required_key not in params:
+            raise InvalidHashError(f"Invalid hash: missing required parameter '{required_key}'")
+
+    # Fourth part is the salt (base64 encoded)
+    salt_b64 = parts[3]
+    salt_len = _decoded_str_len(len(salt_b64))
+
+    # Fifth part is the hash (base64 encoded)
+    hash_b64 = parts[4]
+    hash_len = _decoded_str_len(len(hash_b64))
 
     return Parameters(
-        type=type,
-        salt_len=_decoded_str_len(len(parts[4])),
-        hash_len=_decoded_str_len(len(parts[5])),
-        version=kvs["v"],
-        time_cost=kvs["t"],
-        memory_cost=kvs["m"],
-        parallelism=kvs["p"],
+        type=_NAME_TO_TYPE[algo],
+        version=version,
+        salt_len=salt_len,
+        hash_len=hash_len,
+        time_cost=params["t"],
+        memory_cost=params["m"],
+        parallelism=params["p"],
     )
 
 
