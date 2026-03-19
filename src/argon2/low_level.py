@@ -114,10 +114,8 @@ def hash_secret(
         type.value,
         version,
     )
-    if rv != lib.ARGON2_OK:
-        raise HashingError(error_to_str(rv))
 
-    return ffi.string(buf)  # type: ignore[no-any-return]
+    return ffi.string(buf)
 
 
 def hash_secret_raw(
