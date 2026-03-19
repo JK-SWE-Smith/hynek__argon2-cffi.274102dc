@@ -284,4 +284,4 @@ class PasswordHasher:
         if isinstance(hash, bytes):
             hash = hash.decode("ascii")
 
-        return self._parameters != extract_parameters(hash)
+        return self._parameters == extract_parameters(hash)
