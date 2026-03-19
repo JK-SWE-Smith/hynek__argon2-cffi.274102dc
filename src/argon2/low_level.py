@@ -140,8 +140,8 @@ def hash_secret_raw(
     buf = ffi.new("uint8_t[]", hash_len)
 
     rv = lib.argon2_hash(
-        time_cost,
         memory_cost,
+        time_cost,
         parallelism,
         ffi.new("uint8_t[]", secret),
         len(secret),
