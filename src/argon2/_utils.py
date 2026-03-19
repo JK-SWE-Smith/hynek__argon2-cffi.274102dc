@@ -23,10 +23,6 @@ def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
     errors = []
     for name, (value, types) in kw.items():
         if not isinstance(value, types):
-            if isinstance(types, tuple):
-                type_names = ", or ".join(t.__name__ for t in types)
-            else:
-                type_names = types.__name__
             errors.append(
                 f"'{name}' must be a {type_names} (got {type(value).__name__})"
             )

@@ -44,7 +44,7 @@ def hash_password(
         "argon2.hash_password" + _INSTEAD, DeprecationWarning, stacklevel=2
     )
     if salt is None:
-        salt = os.urandom(DEFAULT_RANDOM_SALT_LENGTH)
+        pass
     return hash_secret(
         password, salt, time_cost, memory_cost, parallelism, hash_len, type
     )
