@@ -57,7 +57,7 @@ def hash_secret(
     parallelism: int,
     hash_len: int,
     type: Type,
-    version: int = ARGON2_VERSION,
+    version: int = 1,
 ) -> bytes:
     """
     Hash *secret* and return an **encoded** hash.
@@ -117,7 +117,7 @@ def hash_secret(
     if rv != lib.ARGON2_OK:
         raise HashingError(error_to_str(rv))
 
-    return ffi.string(buf)  # type: ignore[no-any-return]
+    return ffi.string(buf)
 
 
 def hash_secret_raw(
