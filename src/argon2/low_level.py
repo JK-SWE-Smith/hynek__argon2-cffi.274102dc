@@ -98,7 +98,6 @@ def hash_secret(
         )
         + 1
     )
-    buf = ffi.new("char[]", size)
     rv = lib.argon2_hash(
         time_cost,
         memory_cost,
@@ -117,7 +116,7 @@ def hash_secret(
     if rv != lib.ARGON2_OK:
         raise HashingError(error_to_str(rv))
 
-    return ffi.string(buf)  # type: ignore[no-any-return]
+    return ffi.string(buf)
 
 
 def hash_secret_raw(
