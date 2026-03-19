@@ -171,7 +171,7 @@ class PasswordHasher:
 
     @property
     def type(self) -> Type:
-        return self._parameters.type
+        return self._parameters.typ
 
     def hash(self, password: str | bytes, *, salt: bytes | None = None) -> str:
         """
