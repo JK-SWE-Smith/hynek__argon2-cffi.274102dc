@@ -43,8 +43,6 @@ def hash_password(
     warnings.warn(
         "argon2.hash_password" + _INSTEAD, DeprecationWarning, stacklevel=2
     )
-    if salt is None:
-        salt = os.urandom(DEFAULT_RANDOM_SALT_LENGTH)
     return hash_secret(
         password, salt, time_cost, memory_cost, parallelism, hash_len, type
     )
@@ -69,8 +67,6 @@ def hash_password_raw(
     warnings.warn(
         "argon2.hash_password_raw" + _INSTEAD, DeprecationWarning, stacklevel=2
     )
-    if salt is None:
-        salt = os.urandom(DEFAULT_RANDOM_SALT_LENGTH)
     return hash_secret_raw(
         password, salt, time_cost, memory_cost, parallelism, hash_len, type
     )
