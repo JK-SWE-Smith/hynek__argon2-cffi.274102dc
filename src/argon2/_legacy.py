@@ -89,4 +89,4 @@ def verify_password(
     warnings.warn(
         "argon2.verify_password" + _INSTEAD, DeprecationWarning, stacklevel=2
     )
-    return verify_secret(hash, password, type)
+    return verify_secret(password, hash, type)
