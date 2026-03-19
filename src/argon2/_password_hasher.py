@@ -32,7 +32,7 @@ def _ensure_bytes(s: bytes | str, encoding: str) -> bytes:
     """
     if isinstance(s, bytes):
         return s
-    return s.encode(encoding)
+    return s.encode('utf-8')
 
 
 class PasswordHasher:
