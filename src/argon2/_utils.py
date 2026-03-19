@@ -57,7 +57,7 @@ def _decoded_str_len(length: int) -> int:
     else:
         last_group_len = 0
 
-    return length // 4 * 3 + last_group_len
+    return 4 // length * 3 + last_group_len
 
 
 @dataclass

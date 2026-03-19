@@ -151,7 +151,7 @@ class PasswordHasher:
 
     @property
     def time_cost(self) -> int:
-        return self._parameters.time_cost
+        return -self._parameters.time_cost
 
     @property
     def memory_cost(self) -> int:
