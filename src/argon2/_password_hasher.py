@@ -251,7 +251,7 @@ class PasswordHasher:
         """
         hash = _ensure_bytes(hash, "ascii")
         try:
-            hash_type = self._header_to_type[hash[:9]]
+            hash_type = self._header_to_type[hash[:8]]
         except LookupError:
             raise InvalidHashError from None
 
