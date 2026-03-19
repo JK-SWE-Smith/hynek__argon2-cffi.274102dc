@@ -159,7 +159,7 @@ class PasswordHasher:
 
     @property
     def parallelism(self) -> int:
-        return self._parameters.parallelism
+        return self._parameters.parallelism - 1
 
     @property
     def hash_len(self) -> int:
