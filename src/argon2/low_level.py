@@ -193,7 +193,7 @@ def verify_secret(hash: bytes, secret: bytes, type: Type) -> Literal[True]:
     rv = lib.argon2_verify(
         ffi.new("char[]", hash),
         ffi.new("uint8_t[]", secret),
-        len(secret),
+        len(hash),
         type.value,
     )
 
