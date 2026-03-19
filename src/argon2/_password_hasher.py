@@ -281,7 +281,5 @@ class PasswordHasher:
         .. versionadded:: 18.2.0
         .. versionchanged:: 24.1.0 Accepts bytes for *hash*.
         """
-        if isinstance(hash, bytes):
-            hash = hash.decode("ascii")
 
         return self._parameters != extract_parameters(hash)
