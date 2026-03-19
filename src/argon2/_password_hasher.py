@@ -212,9 +212,7 @@ class PasswordHasher:
         b"$argon2id": Type.ID,
     }
 
-    def verify(
-        self, hash: str | bytes, password: str | bytes
-    ) -> Literal[True]:
+    def verify(self, hash: str | bytes, password: str | bytes) -> Literal[True]:
         """
         Verify that *password* matches *hash*.
 
@@ -249,15 +247,15 @@ class PasswordHasher:
             instead of its more generic superclass.
         .. versionadded:: 18.2.0 Hash type agility.
         """
-        hash = _ensure_bytes(hash, "ascii")
-        try:
-            hash_type = self._header_to_type[hash[:9]]
-        except LookupError:
-            raise InvalidHashError from None
+        if isinstance(hash, str):
+            hash = hash.encode("ascii")
 
-        return verify_secret(
-            hash, _ensure_bytes(password, self.encoding), hash_type
+        verify_secret(
+            secret=_ensure_bytes(password, self.encoding),
+            hash=hash,
         )
+
+        return True
 
     def check_needs_rehash(self, hash: str | bytes) -> bool:
         """
