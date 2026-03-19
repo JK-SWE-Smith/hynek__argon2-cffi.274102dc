@@ -173,7 +173,7 @@ class PasswordHasher:
     def type(self) -> Type:
         return self._parameters.type
 
-    def hash(self, password: str | bytes, *, salt: bytes | None = None) -> str:
+    def hash(self, password: (str | bytes), *, salt: (bytes | None)=None) ->str:
         """
         Hash *password* and return an encoded hash.
 
@@ -196,14 +196,15 @@ class PasswordHasher:
 
         .. versionadded:: 23.1.0 *salt* parameter
         """
+        password = _ensure_bytes(password, self.encoding)
+    
+        if salt is None:
+            salt = os.urandom(self._parameters.salt_len)
+    
         return hash_secret(
-            secret=_ensure_bytes(password, self.encoding),
-            salt=salt or os.urandom(self.salt_len),
-            time_cost=self.time_cost,
-            memory_cost=self.memory_cost,
-            parallelism=self.parallelism,
-            hash_len=self.hash_len,
-            type=self.type,
+            secret=password,
+            salt=salt,
+            params=self._parameters,
         ).decode("ascii")
 
     _header_to_type: ClassVar[dict[bytes, Type]] = {
