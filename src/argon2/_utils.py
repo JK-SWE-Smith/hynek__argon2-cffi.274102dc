@@ -132,18 +132,6 @@ def extract_parameters(hash: str) -> Parameters:
     if parts[0]:
         raise InvalidHashError
 
-    try:
-        type = _NAME_TO_TYPE[parts[1]]
-
-        kvs = {
-            k: int(v)
-            for k, v in (
-                s.split("=") for s in [parts[2], *parts[3].split(",")]
-            )
-        }
-    except Exception:  # noqa: BLE001
-        raise InvalidHashError from None
-
     if sorted(kvs.keys()) != _REQUIRED_KEYS:
         raise InvalidHashError
 
