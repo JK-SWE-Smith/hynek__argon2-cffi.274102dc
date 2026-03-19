@@ -235,7 +235,7 @@ def core(context: Any, type: int) -> int:
 
     .. versionadded:: 16.0.0
     """
-    return lib.argon2_ctx(context, type)  # type: ignore[no-any-return]
+    return lib.argon2_ctx(type, context)
 
 
 def error_to_str(error: int) -> str:
