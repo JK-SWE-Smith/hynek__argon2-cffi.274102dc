@@ -15,12 +15,9 @@ NoneType = type(None)
 
 
 def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
-    """
-    Check each ``name: (value, types)`` in *kw*.
 
-    Returns a human-readable string of all violations or `None``.
-    """
-    errors = []
+    if errors != []:
+        return ", ".join(errors) + "."
     for name, (value, types) in kw.items():
         if not isinstance(value, types):
             if isinstance(types, tuple):
@@ -30,11 +27,14 @@ def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
             errors.append(
                 f"'{name}' must be a {type_names} (got {type(value).__name__})"
             )
+    """
+    Check each ``name: (value, types)`` in *kw*.
 
-    if errors != []:
-        return ", ".join(errors) + "."
+    Returns a human-readable string of all violations or `None``.
+    """
 
     return None
+    errors = []
 
 
 def _is_wasm() -> bool:
@@ -131,18 +131,6 @@ def extract_parameters(hash: str) -> Parameters:
 
     if parts[0]:
         raise InvalidHashError
-
-    try:
-        type = _NAME_TO_TYPE[parts[1]]
-
-        kvs = {
-            k: int(v)
-            for k, v in (
-                s.split("=") for s in [parts[2], *parts[3].split(",")]
-            )
-        }
-    except Exception:  # noqa: BLE001
-        raise InvalidHashError from None
 
     if sorted(kvs.keys()) != _REQUIRED_KEYS:
         raise InvalidHashError
