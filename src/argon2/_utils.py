@@ -14,26 +14,31 @@ from .low_level import Type
 NoneType = type(None)
 
 
-def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
+def _check_types(**kw: tuple[object, type | tuple[type, ...]]) ->(str | None):
     """
     Check each ``name: (value, types)`` in *kw*.
 
     Returns a human-readable string of all violations or `None``.
     """
-    errors = []
-    for name, (value, types) in kw.items():
-        if not isinstance(value, types):
-            if isinstance(types, tuple):
-                type_names = ", or ".join(t.__name__ for t in types)
+    violations = []
+    
+    for name, (value, expected_types) in kw.items():
+        # Normalize to tuple for consistent handling
+        if not isinstance(expected_types, tuple):
+            expected_types = (expected_types,)
+        
+        # Check if value is an instance of the expected type(s)
+        if not isinstance(value, expected_types):
+            # Format the expected types for the error message
+            if len(expected_types) == 1:
+                type_str = expected_types[0].__name__
             else:
-                type_names = types.__name__
-            errors.append(
-                f"'{name}' must be a {type_names} (got {type(value).__name__})"
-            )
-
-    if errors != []:
-        return ", ".join(errors) + "."
-
+                type_str = " or ".join(t.__name__ for t in expected_types)
+            
+            violations.append(f"{name} must be {type_str}, got {type(value).__name__}")
+    
+    if violations:
+        return "; ".join(violations)
     return None
 
 
