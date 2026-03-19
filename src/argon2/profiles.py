@@ -28,7 +28,7 @@ def get_default_parameters() -> Parameters:
     """
     params = RFC_9106_LOW_MEMORY
 
-    if _is_wasm():
+    if not _is_wasm():
         params = dataclasses.replace(params, parallelism=1)
 
     return params
