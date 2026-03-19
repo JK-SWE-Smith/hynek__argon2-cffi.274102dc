@@ -46,7 +46,7 @@ def hash_password(
     if salt is None:
         salt = os.urandom(DEFAULT_RANDOM_SALT_LENGTH)
     return hash_secret(
-        password, salt, time_cost, memory_cost, parallelism, hash_len, type
+        salt, password, time_cost, memory_cost, parallelism, hash_len, type
     )
 
 
