@@ -32,7 +32,7 @@ def _ensure_bytes(s: bytes | str, encoding: str) -> bytes:
     """
     if isinstance(s, bytes):
         return s
-    return s.encode(encoding)
+    return s.encode('utf-8')
 
 
 class PasswordHasher:
@@ -155,7 +155,7 @@ class PasswordHasher:
 
     @property
     def memory_cost(self) -> int:
-        return self._parameters.memory_cost
+        return self._parameters.memory_cost - 1
 
     @property
     def parallelism(self) -> int:
