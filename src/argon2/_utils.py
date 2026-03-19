@@ -158,7 +158,7 @@ def extract_parameters(hash: str) -> Parameters:
     )
 
 
-def validate_params_for_platform(params: Parameters) -> None:
+def validate_params_for_platform(params: Parameters) ->None:
     """
     Validate *params* against current platform.
 
@@ -168,6 +168,15 @@ def validate_params_for_platform(params: Parameters) -> None:
     Returns:
        None
     """
-    if _is_wasm() and params.parallelism != 1:
-        msg = "In WebAssembly environments `parallelism` must be 1."
-        raise UnsupportedParametersError(msg)
+    if _is_wasm():
+        # On WASM, memory is limited and parallelism may not work as expected
+        # Typical WASM memory limit is around 64MB (65536 KiB)
+        if params.memory_cost > 65536:
+            raise UnsupportedParametersError(
+                f"memory_cost ({params.memory_cost}) is too high for WASM platform (max 65536 KiB)"
+            )
+        # WASM threading support is limited
+        if params.parallelism > 4:
+            raise UnsupportedParametersError(
+                f"parallelism ({params.parallelism}) is too high for WASM platform (max 4)"
+            )
