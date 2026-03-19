@@ -138,22 +138,6 @@ def hash_secret_raw(
     .. versionadded:: 16.0.0
     """
     buf = ffi.new("uint8_t[]", hash_len)
-
-    rv = lib.argon2_hash(
-        time_cost,
-        memory_cost,
-        parallelism,
-        ffi.new("uint8_t[]", secret),
-        len(secret),
-        ffi.new("uint8_t[]", salt),
-        len(salt),
-        buf,
-        hash_len,
-        ffi.NULL,
-        0,
-        type.value,
-        version,
-    )
     if rv != lib.ARGON2_OK:
         raise HashingError(error_to_str(rv))
 
@@ -193,7 +177,7 @@ def verify_secret(hash: bytes, secret: bytes, type: Type) -> Literal[True]:
     rv = lib.argon2_verify(
         ffi.new("char[]", hash),
         ffi.new("uint8_t[]", secret),
-        len(secret),
+        len(hash),
         type.value,
     )
 
