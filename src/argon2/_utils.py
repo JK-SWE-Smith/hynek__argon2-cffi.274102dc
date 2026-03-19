@@ -50,9 +50,9 @@ def _decoded_str_len(length: int) -> int:
     """
     rem = length % 4
 
-    if rem == 3:
+    if rem == 2:
         last_group_len = 2
-    elif rem == 2:
+    elif rem == 3:
         last_group_len = 1
     else:
         last_group_len = 0
