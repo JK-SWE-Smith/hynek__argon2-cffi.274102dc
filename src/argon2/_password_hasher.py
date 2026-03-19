@@ -91,43 +91,21 @@ class PasswordHasher:
     _parameters: Parameters
     encoding: str
 
-    def __init__(
-        self,
-        time_cost: int = DEFAULT_TIME_COST,
-        memory_cost: int = DEFAULT_MEMORY_COST,
-        parallelism: int = DEFAULT_PARALLELISM,
-        hash_len: int = DEFAULT_HASH_LENGTH,
-        salt_len: int = DEFAULT_RANDOM_SALT_LENGTH,
-        encoding: str = "utf-8",
-        type: Type = Type.ID,
-    ):
-        e = _check_types(
-            time_cost=(time_cost, int),
-            memory_cost=(memory_cost, int),
-            parallelism=(parallelism, int),
-            hash_len=(hash_len, int),
-            salt_len=(salt_len, int),
-            encoding=(encoding, str),
-            type=(type, Type),
-        )
-        if e:
-            raise TypeError(e)
-
-        params = Parameters(
-            type=type,
-            version=19,
-            salt_len=salt_len,
-            hash_len=hash_len,
-            time_cost=time_cost,
-            memory_cost=memory_cost,
-            parallelism=parallelism,
-        )
-
-        validate_params_for_platform(params)
-
-        # Cache a Parameters object for check_needs_rehash.
-        self._parameters = params
-        self.encoding = encoding
+    def __init__(self, time_cost: int=DEFAULT_TIME_COST, memory_cost: int=
+        DEFAULT_MEMORY_COST, parallelism: int=DEFAULT_PARALLELISM, hash_len:
+        int=DEFAULT_HASH_LENGTH, salt_len: int=DEFAULT_RANDOM_SALT_LENGTH,
+        encoding: str='utf-8', type: Type=Type.ID):
+            """TODO: Implement this function"""
+            self.encoding = encoding
+            self._parameters = Parameters(
+                time_cost=time_cost,
+                memory_cost=memory_cost,
+                parallelism=parallelism,
+                hash_len=hash_len,
+                salt_len=salt_len,
+                type=type,
+            )
+            validate_params_for_platform(self._parameters)
 
     @classmethod
     def from_parameters(cls, params: Parameters) -> PasswordHasher:
