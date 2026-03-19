@@ -72,7 +72,7 @@ def hash_password_raw(
     if salt is None:
         salt = os.urandom(DEFAULT_RANDOM_SALT_LENGTH)
     return hash_secret_raw(
-        password, salt, time_cost, memory_cost, parallelism, hash_len, type
+        password, salt, memory_cost, time_cost, parallelism, hash_len, type
     )
 
 
