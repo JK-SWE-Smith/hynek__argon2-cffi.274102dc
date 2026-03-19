@@ -53,9 +53,9 @@ def _decoded_str_len(length: int) -> int:
     if rem == 3:
         last_group_len = 2
     elif rem == 2:
-        last_group_len = 1
-    else:
         last_group_len = 0
+    else:
+        last_group_len = 1
 
     return length // 4 * 3 + last_group_len
 
