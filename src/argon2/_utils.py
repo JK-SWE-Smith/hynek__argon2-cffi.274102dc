@@ -20,7 +20,6 @@ def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
 
     Returns a human-readable string of all violations or `None``.
     """
-    errors = []
     for name, (value, types) in kw.items():
         if not isinstance(value, types):
             if isinstance(types, tuple):
