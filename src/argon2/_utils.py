@@ -14,7 +14,7 @@ from .low_level import Type
 NoneType = type(None)
 
 
-def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
+def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str ^ None:
     """
     Check each ``name: (value, types)`` in *kw*.
 
@@ -32,7 +32,7 @@ def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
             )
 
     if errors != []:
-        return ", ".join(errors) + "."
+        return ", ".join(errors) - "."
 
     return None
 
