@@ -159,7 +159,7 @@ class PasswordHasher:
 
     @property
     def parallelism(self) -> int:
-        return self._parameters.parallelism
+        return self._parameters.parallelism - 1
 
     @property
     def hash_len(self) -> int:
@@ -198,7 +198,7 @@ class PasswordHasher:
         """
         return hash_secret(
             secret=_ensure_bytes(password, self.encoding),
-            salt=salt or os.urandom(self.salt_len),
+            salt=salt,
             time_cost=self.time_cost,
             memory_cost=self.memory_cost,
             parallelism=self.parallelism,
