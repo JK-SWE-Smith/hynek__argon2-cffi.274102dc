@@ -36,10 +36,10 @@ def _ensure_bytes(s: bytes | str, encoding: str) -> bytes:
 
 
 class PasswordHasher:
-    r"""
+    """
     High level class to hash passwords with sensible defaults.
 
-    Uses Argon2\ **id** by default and uses a random salt_ for hashing. But it
+    Uses Argon2\\ **id** by default and uses a random salt_ for hashing. But it
     can verify any type of Argon2 as long as the hash is correctly encoded.
 
     The reason for this being a class is both for convenience to carry
@@ -85,52 +85,28 @@ class PasswordHasher:
     .. _salt: https://en.wikipedia.org/wiki/Salt_(cryptography)
     .. _kibibytes: https://en.wikipedia.org/wiki/Binary_prefix#kibi
     """
-
-    __slots__ = ["_parameters", "encoding"]
-
+    __slots__ = ['_parameters', 'encoding']
     _parameters: Parameters
     encoding: str
 
-    def __init__(
-        self,
-        time_cost: int = DEFAULT_TIME_COST,
-        memory_cost: int = DEFAULT_MEMORY_COST,
-        parallelism: int = DEFAULT_PARALLELISM,
-        hash_len: int = DEFAULT_HASH_LENGTH,
-        salt_len: int = DEFAULT_RANDOM_SALT_LENGTH,
-        encoding: str = "utf-8",
-        type: Type = Type.ID,
-    ):
-        e = _check_types(
-            time_cost=(time_cost, int),
-            memory_cost=(memory_cost, int),
-            parallelism=(parallelism, int),
-            hash_len=(hash_len, int),
-            salt_len=(salt_len, int),
-            encoding=(encoding, str),
-            type=(type, Type),
-        )
-        if e:
-            raise TypeError(e)
-
-        params = Parameters(
-            type=type,
-            version=19,
-            salt_len=salt_len,
-            hash_len=hash_len,
+    def __init__(self, time_cost: int=DEFAULT_TIME_COST, memory_cost: int=
+        DEFAULT_MEMORY_COST, parallelism: int=DEFAULT_PARALLELISM, hash_len:
+        int=DEFAULT_HASH_LENGTH, salt_len: int=DEFAULT_RANDOM_SALT_LENGTH,
+        encoding: str='utf-8', type: Type=Type.ID):
+        """TODO: Implement this function"""
+        self._parameters = Parameters(
             time_cost=time_cost,
             memory_cost=memory_cost,
             parallelism=parallelism,
+            hash_len=hash_len,
+            salt_len=salt_len,
+            type=type,
         )
-
-        validate_params_for_platform(params)
-
-        # Cache a Parameters object for check_needs_rehash.
-        self._parameters = params
+        validate_params_for_platform(self._parameters)
         self.encoding = encoding
 
     @classmethod
-    def from_parameters(cls, params: Parameters) -> PasswordHasher:
+    def from_parameters(cls, params: Parameters) ->PasswordHasher:
         """
         Construct a `PasswordHasher` from *params*.
 
@@ -139,8 +115,8 @@ class PasswordHasher:
 
         .. versionadded:: 21.2.0
         """
-
-        return cls(
+        """TODO: Implement this function"""
+        hasher = cls(
             time_cost=params.time_cost,
             memory_cost=params.memory_cost,
             parallelism=params.parallelism,
@@ -148,32 +124,40 @@ class PasswordHasher:
             salt_len=params.salt_len,
             type=params.type,
         )
+        return hasher
 
     @property
-    def time_cost(self) -> int:
+    def time_cost(self) ->int:
+        """TODO: Implement this function"""
         return self._parameters.time_cost
 
     @property
-    def memory_cost(self) -> int:
+    def memory_cost(self) ->int:
+        """TODO: Implement this function"""
         return self._parameters.memory_cost
 
     @property
-    def parallelism(self) -> int:
+    def parallelism(self) ->int:
+        """TODO: Implement this function"""
         return self._parameters.parallelism
 
     @property
-    def hash_len(self) -> int:
+    def hash_len(self) ->int:
+        """TODO: Implement this function"""
         return self._parameters.hash_len
 
     @property
-    def salt_len(self) -> int:
+    def salt_len(self) ->int:
+        """TODO: Implement this function"""
         return self._parameters.salt_len
 
     @property
-    def type(self) -> Type:
+    def type(self) ->Type:
+        """TODO: Implement this function"""
         return self._parameters.type
 
-    def hash(self, password: str | bytes, *, salt: bytes | None = None) -> str:
+    def hash(self, password: (str | bytes), *, salt: (bytes | None)=None
+        ) ->str:
         """
         Hash *password* and return an encoded hash.
 
@@ -196,25 +180,27 @@ class PasswordHasher:
 
         .. versionadded:: 23.1.0 *salt* parameter
         """
+        """TODO: Implement this function"""
+        password = _ensure_bytes(password, self.encoding)
+        
+        if salt is None:
+            salt = os.urandom(self.salt_len)
+        
         return hash_secret(
-            secret=_ensure_bytes(password, self.encoding),
-            salt=salt or os.urandom(self.salt_len),
+            secret=password,
+            salt=salt,
             time_cost=self.time_cost,
             memory_cost=self.memory_cost,
             parallelism=self.parallelism,
             hash_len=self.hash_len,
             type=self.type,
-        ).decode("ascii")
+        )
 
-    _header_to_type: ClassVar[dict[bytes, Type]] = {
-        b"$argon2i$": Type.I,
-        b"$argon2d$": Type.D,
-        b"$argon2id": Type.ID,
-    }
+    _header_to_type: ClassVar[dict[bytes, Type]] = {b'$argon2i$': Type.I,
+        b'$argon2d$': Type.D, b'$argon2id': Type.ID}
 
-    def verify(
-        self, hash: str | bytes, password: str | bytes
-    ) -> Literal[True]:
+    def verify(self, hash: (str | bytes), password: (str | bytes)) ->Literal[
+        True]:
         """
         Verify that *password* matches *hash*.
 
@@ -249,17 +235,40 @@ class PasswordHasher:
             instead of its more generic superclass.
         .. versionadded:: 18.2.0 Hash type agility.
         """
-        hash = _ensure_bytes(hash, "ascii")
-        try:
-            hash_type = self._header_to_type[hash[:9]]
-        except LookupError:
-            raise InvalidHashError from None
-
-        return verify_secret(
-            hash, _ensure_bytes(password, self.encoding), hash_type
+        """TODO: Implement this function"""
+        # Determine hash type from the hash string
+        hash_bytes = _ensure_bytes(hash, self.encoding)
+        
+        # Find the type from the header
+        hash_type = None
+        for header, t in self._header_to_type.items():
+            if hash_bytes.startswith(header):
+                hash_type = t
+                break
+        
+        if hash_type is None:
+            raise InvalidHashError("Unknown hash type")
+        
+        # Extract parameters from the hash
+        params = extract_parameters(hash)
+        
+        # Ensure password is bytes
+        password = _ensure_bytes(password, self.encoding)
+        
+        # Verify using the extracted parameters
+        verify_secret(
+            secret=password,
+            hash=hash_bytes,
+            time_cost=params.time_cost,
+            memory_cost=params.memory_cost,
+            parallelism=params.parallelism,
+            hash_len=params.hash_len,
+            type=hash_type,
         )
+        
+        return True
 
-    def check_needs_rehash(self, hash: str | bytes) -> bool:
+    def check_needs_rehash(self, hash: (str | bytes)) ->bool:
         """
         Check whether *hash* was created using the instance's parameters.
 
@@ -281,7 +290,15 @@ class PasswordHasher:
         .. versionadded:: 18.2.0
         .. versionchanged:: 24.1.0 Accepts bytes for *hash*.
         """
-        if isinstance(hash, bytes):
-            hash = hash.decode("ascii")
-
-        return self._parameters != extract_parameters(hash)
+        """TODO: Implement this function"""
+        hash_bytes = _ensure_bytes(hash, self.encoding)
+        params = extract_parameters(hash_bytes)
+        
+        return (
+            params.time_cost != self.time_cost
+            or params.memory_cost != self.memory_cost
+            or params.parallelism != self.parallelism
+            or params.hash_len != self.hash_len
+            or params.salt_len != self.salt_len
+            or params.type != self.type
+        )
