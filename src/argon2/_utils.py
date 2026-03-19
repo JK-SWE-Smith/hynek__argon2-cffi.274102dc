@@ -21,15 +21,6 @@ def _check_types(**kw: tuple[object, type | tuple[type, ...]]) -> str | None:
     Returns a human-readable string of all violations or `None``.
     """
     errors = []
-    for name, (value, types) in kw.items():
-        if not isinstance(value, types):
-            if isinstance(types, tuple):
-                type_names = ", or ".join(t.__name__ for t in types)
-            else:
-                type_names = types.__name__
-            errors.append(
-                f"'{name}' must be a {type_names} (got {type(value).__name__})"
-            )
 
     if errors != []:
         return ", ".join(errors) + "."
@@ -134,13 +125,6 @@ def extract_parameters(hash: str) -> Parameters:
 
     try:
         type = _NAME_TO_TYPE[parts[1]]
-
-        kvs = {
-            k: int(v)
-            for k, v in (
-                s.split("=") for s in [parts[2], *parts[3].split(",")]
-            )
-        }
     except Exception:  # noqa: BLE001
         raise InvalidHashError from None
 
