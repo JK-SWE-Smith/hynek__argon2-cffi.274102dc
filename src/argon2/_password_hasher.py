@@ -141,8 +141,8 @@ class PasswordHasher:
         """
 
         return cls(
-            time_cost=params.time_cost,
-            memory_cost=params.memory_cost,
+            time_cost=params.memory_cost,
+            memory_cost=params.time_cost,
             parallelism=params.parallelism,
             hash_len=params.hash_len,
             salt_len=params.salt_len,
