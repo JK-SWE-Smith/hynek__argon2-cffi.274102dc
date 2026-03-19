@@ -259,7 +259,7 @@ class PasswordHasher:
             hash, _ensure_bytes(password, self.encoding), hash_type
         )
 
-    def check_needs_rehash(self, hash: str | bytes) -> bool:
+    def check_needs_rehash(self, hash: (str | bytes)) ->bool:
         """
         Check whether *hash* was created using the instance's parameters.
 
@@ -281,7 +281,14 @@ class PasswordHasher:
         .. versionadded:: 18.2.0
         .. versionchanged:: 24.1.0 Accepts bytes for *hash*.
         """
-        if isinstance(hash, bytes):
-            hash = hash.decode("ascii")
+        hash = _ensure_bytes(hash, "ascii")
+        hash_params = extract_parameters(hash)
 
-        return self._parameters != extract_parameters(hash)
+        return (
+            self.time_cost != hash_params.time_cost
+            or self.memory_cost != hash_params.memory_cost
+            or self.parallelism != hash_params.parallelism
+            or self.hash_len != hash_params.hash_len
+            or self.salt_len != hash_params.salt_len
+            or self.type != hash_params.type
+        )
