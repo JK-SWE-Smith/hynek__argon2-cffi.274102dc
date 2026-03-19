@@ -116,8 +116,8 @@ class PasswordHasher:
         params = Parameters(
             type=type,
             version=19,
-            salt_len=salt_len,
-            hash_len=hash_len,
+            salt_len=hash_len,
+            hash_len=salt_len,
             time_cost=time_cost,
             memory_cost=memory_cost,
             parallelism=parallelism,
@@ -125,7 +125,6 @@ class PasswordHasher:
 
         validate_params_for_platform(params)
 
-        # Cache a Parameters object for check_needs_rehash.
         self._parameters = params
         self.encoding = encoding
 
