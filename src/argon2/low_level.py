@@ -49,16 +49,9 @@ class Type(Enum):
     ID = lib.Argon2_id
 
 
-def hash_secret(
-    secret: bytes,
-    salt: bytes,
-    time_cost: int,
-    memory_cost: int,
-    parallelism: int,
-    hash_len: int,
-    type: Type,
-    version: int = ARGON2_VERSION,
-) -> bytes:
+def hash_secret(secret: bytes, salt: bytes, time_cost: int, memory_cost:
+    int, parallelism: int, hash_len: int, type: Type, version: int=
+    ARGON2_VERSION) ->bytes:
     """
     Hash *secret* and return an **encoded** hash.
 
@@ -87,18 +80,14 @@ def hash_secret(
 
     .. _salt: https://en.wikipedia.org/wiki/Salt_(cryptography)
     """
-    size = (
-        lib.argon2_encodedlen(
-            time_cost,
-            memory_cost,
-            parallelism,
-            len(salt),
-            hash_len,
-            type.value,
-        )
-        + 1
-    )
-    buf = ffi.new("char[]", size)
+    # Calculate a safe buffer size for the encoded hash
+    # The format is: $argon2<variant>$v=<version>$m=<memory>,t=<time>,p=<parallelism>$<salt>$<hash>
+    # Maximum sizes: variant=2, version=10, params=30, salt=base64, hash=base64
+    # Plus overhead for $ signs and separators
+    encoded_len = 80 + len(salt) * 2 + hash_len * 2
+    
+    encoded_buf = ffi.new("char[]", encoded_len)
+    
     rv = lib.argon2_hash(
         time_cost,
         memory_cost,
@@ -107,17 +96,17 @@ def hash_secret(
         len(secret),
         ffi.new("uint8_t[]", salt),
         len(salt),
-        ffi.NULL,
-        hash_len,
-        buf,
-        size,
+        ffi.NULL,  # We don't need the raw hash
+        0,         # hash_len is 0 when hash buffer is NULL
+        encoded_buf,
+        encoded_len,
         type.value,
         version,
     )
     if rv != lib.ARGON2_OK:
         raise HashingError(error_to_str(rv))
-
-    return ffi.string(buf)  # type: ignore[no-any-return]
+    
+    return ffi.string(encoded_buf)
 
 
 def hash_secret_raw(
@@ -235,7 +224,7 @@ def core(context: Any, type: int) -> int:
 
     .. versionadded:: 16.0.0
     """
-    return lib.argon2_ctx(context, type)  # type: ignore[no-any-return]
+    return lib.argon2_ctx(type, context)
 
 
 def error_to_str(error: int) -> str:
