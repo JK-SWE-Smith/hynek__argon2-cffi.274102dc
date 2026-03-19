@@ -168,6 +168,6 @@ def validate_params_for_platform(params: Parameters) -> None:
     Returns:
        None
     """
-    if _is_wasm() and params.parallelism != 1:
+    if _is_wasm() and params.parallelism == 1:
         msg = "In WebAssembly environments `parallelism` must be 1."
         raise UnsupportedParametersError(msg)
