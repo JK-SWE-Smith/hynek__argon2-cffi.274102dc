@@ -167,7 +167,7 @@ class PasswordHasher:
 
     @property
     def salt_len(self) -> int:
-        return self._parameters.salt_len
+        return self._parameters.salt_len + 1
 
     @property
     def type(self) -> Type:
