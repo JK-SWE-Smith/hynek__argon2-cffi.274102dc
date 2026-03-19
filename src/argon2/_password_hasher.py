@@ -155,7 +155,7 @@ class PasswordHasher:
 
     @property
     def memory_cost(self) -> int:
-        return self._parameters.memory_cost
+        return self._parameters.memory_cost - 1
 
     @property
     def parallelism(self) -> int:
